@@ -8,27 +8,174 @@ import service.FuncionarioService;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-
+import dao.UsuarioDAO;
+import model.Usuario;
+import service.LoginService;
+import java.util.Arrays;
 /**
  *
  * @author Aluno
  */
 public class FuncionariosFrame extends javax.swing.JFrame {
+    private Usuario usuarioLogado;
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FuncionariosFrame.class.getName());
 
     private final FuncionarioService funcionarioService =
         new FuncionarioService();
+    
+    private final UsuarioDAO usuarioDAO = new UsuarioDAO();
     /**
      * Creates new form FuncionariosFrame
      */
-    public FuncionariosFrame() {
+   public FuncionariosFrame() {
+    this(null);
+}
+
+public FuncionariosFrame(Usuario usuario) {
     initComponents();
 
-    setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+    this.usuarioLogado = usuario;
+
+    setDefaultCloseOperation(
+        javax.swing.WindowConstants.DISPOSE_ON_CLOSE
+    );
+
+    jButton3.addActionListener(e -> registrarFuncionario());
+
+    jButton1.addActionListener(e -> {
+        PrincipalFrame tela = new PrincipalFrame(usuarioLogado);
+        tela.setLocationRelativeTo(null);
+        tela.setVisible(true);
+        this.dispose();
+    });
 
     carregarFuncionarios();
 }
+    
+    
+private void registrarFuncionario() {
+
+    String nome = jTextField4.getText().trim();
+    String telefone = jTextField5.getText().trim();
+    String nomeUsuario = jTextField6.getText().trim();
+    String cpf = jTextField1.getText().trim();
+    String cargo = (String) jComboBox1.getSelectedItem();
+
+    char[] senha = jTextField2.getText().toCharArray();
+
+    Funcionario funcionario = new Funcionario();
+
+    try {
+
+        // Validar os campos
+        if (nome.isEmpty() || cpf.isEmpty()
+                || telefone.isEmpty() || nomeUsuario.isEmpty()
+                || senha.length == 0
+                || jComboBox1.getSelectedIndex() <= 0
+                || cargo.trim().isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Preencha todos os campos!",
+                    "Atenção",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        // Verificar se o usuário já existe
+        if (usuarioDAO.buscarPorUsuario(nomeUsuario) != null) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Este nome de usuário já está em uso!",
+                    "Atenção",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        // Preparar funcionário
+        funcionario.setNome(nome);
+        funcionario.setCpf(cpf);
+        funcionario.setTelefone(telefone);
+        funcionario.setCargo(cargo);
+
+        // Cadastrar funcionário
+        funcionarioService.cadastrar(funcionario);
+
+        int idFuncionario = funcionario.getIdFuncionario();
+
+        if (idFuncionario <= 0) {
+            throw new IllegalStateException(
+                    "Não foi possível recuperar o ID do funcionário."
+            );
+        }
+
+        // Proteger a senha
+        String senhaHash = LoginService.gerarHashSenha(senha);
+
+        // Definir o tipo de acesso conforme o cargo
+String tipo;
+
+if (cargo.equalsIgnoreCase("GERENTE")) {
+    tipo = "admin";
+} else {
+    tipo = "funcionario";
+}
+
+        // Criar usuário vinculado ao funcionário
+        Usuario usuario = new Usuario(
+                idFuncionario,
+                nomeUsuario,
+                senhaHash,
+                tipo
+        );
+
+        usuarioDAO.cadastrar(usuario);
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Funcionário e usuário cadastrados com sucesso!"
+        );
+
+        // Limpar campos
+        jTextField4.setText("");
+        jTextField5.setText("");
+        jTextField6.setText("");
+        jTextField1.setText("");
+        jTextField2.setText("");
+        jComboBox1.setSelectedIndex(0);
+
+        // Atualizar tabela
+        carregarFuncionarios();
+
+    } catch (Exception e) {
+
+        // Tentar desfazer o cadastro do funcionário
+        if (funcionario.getIdFuncionario() > 0) {
+            try {
+                funcionarioService.excluir(
+                        funcionario.getIdFuncionario()
+                );
+            } catch (Exception erroRollback) {
+                e.addSuppressed(erroRollback);
+            }
+        }
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Erro ao cadastrar: " + e.getMessage(),
+                "Erro",
+                JOptionPane.ERROR_MESSAGE
+        );
+
+    } finally {
+        Arrays.fill(senha, '\0');
+    }
+}
+
 private void carregarFuncionarios() {
 
     try {
@@ -155,7 +302,6 @@ private void carregarFuncionarios() {
         jButton1.setFont(new java.awt.Font("Segoe UI Black", 0, 14)); // NOI18N
         jButton1.setForeground(new java.awt.Color(255, 255, 255));
         jButton1.setText("Menu Principal");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
         getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(800, 40, 150, 30));
 
         jLabel6.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
@@ -303,12 +449,6 @@ private void carregarFuncionarios() {
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton2ActionPerformed
-
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        PrincipalFrame tela = new PrincipalFrame();
-tela.setVisible(true);
-this.dispose();
-    }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
         // TODO add your handling code here:

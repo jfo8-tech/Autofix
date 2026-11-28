@@ -14,17 +14,41 @@ public class PrincipalFrame extends javax.swing.JFrame {
             java.util.logging.Logger.getLogger(PrincipalFrame.class.getName());
 
     public PrincipalFrame() {
-        initComponents();
+    this(null);
+}
+
+public PrincipalFrame(Usuario usuario) {
+    initComponents();
+
+    this.usuarioLogado = usuario;
+
+    configurarPermissoes();
+
+    // Remover o evento antigo do botão Funcionários
+    for (java.awt.event.ActionListener listener
+            : jButton3.getActionListeners()) {
+        jButton3.removeActionListener(listener);
     }
 
-    public PrincipalFrame(Usuario usuario) {
-        initComponents();
-        this.usuarioLogado = usuario;
+    // Adicionar o evento com o usuário logado
+    jButton3.addActionListener(e -> {
+        FuncionariosFrame tela =
+                new FuncionariosFrame(usuarioLogado);
 
-        if (usuarioLogado != null) {
+        tela.setLocationRelativeTo(null);
+        tela.setVisible(true);
+        this.dispose();
+    });
+}
+    
+    private void configurarPermissoes() {
 
-        }
-    }
+    boolean administrador = usuarioLogado != null
+            && "admin".equalsIgnoreCase(usuarioLogado.getTipo());
+
+    // Somente administrador acessa funcionários
+    jButton3.setVisible(administrador);
+}
 
     // O restante do código original continua aqui.
     /**
