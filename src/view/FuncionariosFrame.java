@@ -3,6 +3,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package view;
+import model.Funcionario;
+import service.FuncionarioService;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -12,13 +17,52 @@ public class FuncionariosFrame extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FuncionariosFrame.class.getName());
 
+    private final FuncionarioService funcionarioService =
+        new FuncionarioService();
     /**
      * Creates new form FuncionariosFrame
      */
     public FuncionariosFrame() {
-        initComponents();
-    }
+    initComponents();
 
+    setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+
+    carregarFuncionarios();
+}
+private void carregarFuncionarios() {
+
+    try {
+        List<Funcionario> funcionarios = funcionarioService.listar();
+
+        DefaultTableModel modelo =
+                (DefaultTableModel) jTable1.getModel();
+
+        modelo.setRowCount(0);
+
+        for (Funcionario funcionario : funcionarios) {
+
+            modelo.addRow(new Object[]{
+                funcionario.getNome(),
+                funcionario.getCpf(),
+                funcionario.getCargo(),
+                funcionario.getTelefone()
+            });
+        }
+
+        lblTotalFuncionarios.setText(
+                String.valueOf(funcionarios.size())
+        );
+
+    } catch (Exception e) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Erro ao carregar funcionários: " + e.getMessage(),
+                "Erro",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -248,10 +292,6 @@ public class FuncionariosFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_jComboBox1ActionPerformed
 
-    private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField2ActionPerformed
-
     private void jTextField5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField5ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField5ActionPerformed
@@ -269,6 +309,10 @@ public class FuncionariosFrame extends javax.swing.JFrame {
 tela.setVisible(true);
 this.dispose();
     }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField2ActionPerformed
 
     /**
      * @param args the command line arguments

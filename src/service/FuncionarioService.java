@@ -1,9 +1,9 @@
+
 package service;
 
 import dao.FuncionarioDAO;
 import model.Funcionario;
 
-import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -15,7 +15,7 @@ public class FuncionarioService {
         this.funcionarioDAO = new FuncionarioDAO();
     }
 
-    // Cadastrar funcionário
+    // CADASTRAR FUNCIONÁRIO
     public void cadastrar(Funcionario funcionario) throws SQLException {
 
         validarFuncionario(funcionario);
@@ -29,12 +29,12 @@ public class FuncionarioService {
         funcionarioDAO.cadastrar(funcionario);
     }
 
-    // Listar funcionários
+    // LISTAR FUNCIONÁRIOS
     public List<Funcionario> listar() throws SQLException {
         return funcionarioDAO.listar();
     }
 
-    // Buscar funcionário por ID
+    // BUSCAR FUNCIONÁRIO POR ID
     public Funcionario buscarPorId(int id) throws SQLException {
 
         if (id <= 0) {
@@ -44,7 +44,7 @@ public class FuncionarioService {
         return funcionarioDAO.buscarPorId(id);
     }
 
-    // Buscar funcionário por CPF
+    // BUSCAR FUNCIONÁRIO POR CPF
     public Funcionario buscarPorCpf(String cpf) throws SQLException {
 
         if (cpf == null || cpf.trim().isEmpty()) {
@@ -54,7 +54,7 @@ public class FuncionarioService {
         return funcionarioDAO.buscarPorCpf(cpf);
     }
 
-    // Atualizar funcionário
+    // ATUALIZAR FUNCIONÁRIO
     public void atualizar(Funcionario funcionario) throws SQLException {
 
         validarFuncionario(funcionario);
@@ -80,7 +80,7 @@ public class FuncionarioService {
         funcionarioDAO.atualizar(funcionario);
     }
 
-    // Excluir funcionário
+    // EXCLUIR FUNCIONÁRIO
     public void excluir(int id) throws SQLException {
 
         if (id <= 0) {
@@ -90,7 +90,7 @@ public class FuncionarioService {
         funcionarioDAO.excluir(id);
     }
 
-    // Validar dados do funcionário
+    // VALIDAR DADOS DO FUNCIONÁRIO
     private void validarFuncionario(Funcionario funcionario) {
 
         if (funcionario == null) {
@@ -112,19 +112,6 @@ public class FuncionarioService {
         if (funcionario.getCargo() == null
                 || funcionario.getCargo().trim().isEmpty()) {
             throw new IllegalArgumentException("Cargo obrigatório!");
-        }
-
-        if (funcionario.getSalario() == null
-                || funcionario.getSalario().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException(
-                    "O salário deve ser maior que zero!"
-            );
-        }
-
-        if (funcionario.getDataAdmissao() == null) {
-            throw new IllegalArgumentException(
-                    "Data de admissão obrigatória!"
-            );
         }
     }
 }

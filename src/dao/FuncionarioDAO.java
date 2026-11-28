@@ -1,3 +1,4 @@
+
 package dao;
 
 import model.Funcionario;
@@ -14,8 +15,8 @@ public class FuncionarioDAO {
             throws SQLException {
 
         String sql = "INSERT INTO funcionarios "
-                + "(nome, cpf, telefone, email, cargo, salario, data_admissao) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+                + "(nome, cpf, telefone, cargo) "
+                + "VALUES (?, ?, ?, ?)";
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(
@@ -24,10 +25,7 @@ public class FuncionarioDAO {
             stmt.setString(1, funcionario.getNome());
             stmt.setString(2, funcionario.getCpf());
             stmt.setString(3, funcionario.getTelefone());
-            stmt.setString(4, funcionario.getEmail());
-            stmt.setString(5, funcionario.getCargo());
-            stmt.setBigDecimal(6, funcionario.getSalario());
-            stmt.setDate(7, Date.valueOf(funcionario.getDataAdmissao()));
+            stmt.setString(4, funcionario.getCargo());
 
             int linhas = stmt.executeUpdate();
 
@@ -37,6 +35,7 @@ public class FuncionarioDAO {
                         funcionario.setIdFuncionario(rs.getInt(1));
                     }
                 }
+
                 return true;
             }
 
@@ -109,8 +108,7 @@ public class FuncionarioDAO {
             throws SQLException {
 
         String sql = "UPDATE funcionarios SET "
-                + "nome = ?, cpf = ?, telefone = ?, email = ?, "
-                + "cargo = ?, salario = ?, data_admissao = ? "
+                + "nome = ?, cpf = ?, telefone = ?, cargo = ? "
                 + "WHERE id_funcionario = ?";
 
         try (Connection conexao = Conexao.conectar();
@@ -119,11 +117,8 @@ public class FuncionarioDAO {
             stmt.setString(1, funcionario.getNome());
             stmt.setString(2, funcionario.getCpf());
             stmt.setString(3, funcionario.getTelefone());
-            stmt.setString(4, funcionario.getEmail());
-            stmt.setString(5, funcionario.getCargo());
-            stmt.setBigDecimal(6, funcionario.getSalario());
-            stmt.setDate(7, Date.valueOf(funcionario.getDataAdmissao()));
-            stmt.setInt(8, funcionario.getIdFuncionario());
+            stmt.setString(4, funcionario.getCargo());
+            stmt.setInt(5, funcionario.getIdFuncionario());
 
             return stmt.executeUpdate() > 0;
         }
@@ -154,15 +149,7 @@ public class FuncionarioDAO {
         funcionario.setNome(rs.getString("nome"));
         funcionario.setCpf(rs.getString("cpf"));
         funcionario.setTelefone(rs.getString("telefone"));
-        funcionario.setEmail(rs.getString("email"));
         funcionario.setCargo(rs.getString("cargo"));
-        funcionario.setSalario(rs.getBigDecimal("salario"));
-
-        Date data = rs.getDate("data_admissao");
-
-        if (data != null) {
-            funcionario.setDataAdmissao(data.toLocalDate());
-        }
 
         return funcionario;
     }
