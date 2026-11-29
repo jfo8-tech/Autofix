@@ -28,8 +28,10 @@ public class ClientesFrame extends javax.swing.JFrame {
      * Creates new form ClientesFrame
      */
     public ClientesFrame() {
-        initComponents();
-    }
+    initComponents();
+    setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+    carregarClientes();
+}
     
     private void carregarClientes() {
     try {
@@ -52,7 +54,7 @@ public class ClientesFrame extends javax.swing.JFrame {
             });
         }
 
-        jLabel5.setText(String.valueOf(clientes.size()));
+        jLabel5.setText(String.valueOf(clientesExibidos.size()));
 
     } catch (SQLException e) {
         JOptionPane.showMessageDialog(this,
