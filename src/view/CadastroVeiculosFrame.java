@@ -4,6 +4,9 @@
  */
 package view;
 
+import dao.VeiculoDAO;
+import model.Veiculo;
+import java.math.BigDecimal;
 /**
  *
  * @author citia
@@ -73,14 +76,14 @@ public class CadastroVeiculosFrame extends javax.swing.JFrame {
         jComboBox1.setBackground(new java.awt.Color(102, 0, 0));
         jComboBox1.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
         jComboBox1.setForeground(new java.awt.Color(255, 255, 255));
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Escolha o tipo...", "Item 2", "Item 3", "Item 4" }));
+        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Escolha o tipo...", "gasolina", "flex", "diesel", "hibrido" }));
         jComboBox1.addActionListener(this::jComboBox1ActionPerformed);
         getContentPane().add(jComboBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 320, 150, -1));
 
         jComboBox3.setBackground(new java.awt.Color(102, 0, 0));
         jComboBox3.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
         jComboBox3.setForeground(new java.awt.Color(255, 255, 255));
-        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Escolha a Marca...", "Item 2", "Item 3", "Item 4" }));
+        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Escolha a marca...", "Chevrolet", "Hyundai", "Volkswagen", "Fiat", "Renault", "Toyota", "Honda", "Peugeot", "Nissan", "Jeep", "Mitsubishi", "Ford", "Subaru", "Audi", "BMW" }));
         getContentPane().add(jComboBox3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 220, 150, -1));
 
         jLabel3.setFont(new java.awt.Font("Segoe UI Black", 0, 14)); // NOI18N
@@ -106,7 +109,7 @@ public class CadastroVeiculosFrame extends javax.swing.JFrame {
         jComboBox6.setBackground(new java.awt.Color(102, 0, 0));
         jComboBox6.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
         jComboBox6.setForeground(new java.awt.Color(255, 255, 255));
-        jComboBox6.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Escolha a Categoria", "Item 2", "Item 3", "Item 4" }));
+        jComboBox6.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Escolha a categoria...", "hatch", "suv", "picape", "wagon", "sedan" }));
         jComboBox6.addActionListener(this::jComboBox6ActionPerformed);
         getContentPane().add(jComboBox6, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 370, 150, -1));
 
@@ -193,58 +196,74 @@ this.dispose();
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        String modelo = jTextField1.getText().trim();
-String placa = jTextField2.getText().trim();
-String ano = jTextField3.getText().trim();
-String cor = jTextField5.getText().trim();
-String quilometragem = jTextField6.getText().trim();
-String valor = jTextField4.getText().trim();
+    String modelo = jTextField1.getText().trim();
+    String placa = jTextField2.getText().trim().toUpperCase();
+    String ano = jTextField3.getText().trim();
+    String cor = jTextField5.getText().trim();
+    String quilometragem = jTextField6.getText().trim();
+    String valor = jTextField4.getText().trim();
 
-// Verificar os campos de texto
-if (modelo.isEmpty() || placa.isEmpty() || ano.isEmpty()
-        || cor.isEmpty() || quilometragem.isEmpty() || valor.isEmpty()) {
+    if (modelo.isEmpty() || placa.isEmpty() || ano.isEmpty()
+            || cor.isEmpty() || quilometragem.isEmpty() || valor.isEmpty()) {
 
-    javax.swing.JOptionPane.showMessageDialog(this,
-            "Preencha todos os campos!");
-    return;
-}
-
-// Verificar as opções selecionadas
-if (jComboBox3.getSelectedIndex() == 0
-        || jComboBox1.getSelectedIndex() == 0
-        || jComboBox6.getSelectedIndex() == 0) {
-
-    javax.swing.JOptionPane.showMessageDialog(this,
-            "Selecione a marca, o combustível e a categoria!");
-    return;
-}
-
-// Verificar ano, quilometragem e valor
-try {
-    int anoVeiculo = Integer.parseInt(ano);
-    int km = Integer.parseInt(quilometragem);
-    double preco = Double.parseDouble(valor.replace(",", "."));
-
-    if (anoVeiculo < 1886 || anoVeiculo > java.time.Year.now().getValue()) {
         javax.swing.JOptionPane.showMessageDialog(this,
-                "Informe um ano válido!");
+                "Preencha todos os campos!");
         return;
     }
 
-    if (km < 0 || preco <= 0) {
+    if (jComboBox3.getSelectedIndex() == 0
+            || jComboBox1.getSelectedIndex() == 0
+            || jComboBox6.getSelectedIndex() == 0) {
+
         javax.swing.JOptionPane.showMessageDialog(this,
-                "Quilometragem ou valor inválido!");
+                "Selecione a marca, o combustível e a categoria!");
         return;
     }
 
-} catch (NumberFormatException e) {
-    javax.swing.JOptionPane.showMessageDialog(this,
-            "Ano, quilometragem e valor devem conter números válidos!");
-    return;
-}
+    try {
+        int anoVeiculo = Integer.parseInt(ano);
+        int km = Integer.parseInt(quilometragem);
+        BigDecimal preco = new BigDecimal(valor.replace(",", "."));
 
-javax.swing.JOptionPane.showMessageDialog(this,
-        "Todos os dados foram preenchidos corretamente!");
+        if (anoVeiculo < 1886 || anoVeiculo > java.time.Year.now().getValue()) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Informe um ano válido!");
+            return;
+        }
+
+        if (km < 0 || preco.compareTo(BigDecimal.ZERO) <= 0) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Quilometragem ou valor inválido!");
+            return;
+        }
+
+        Veiculo veiculo = new Veiculo();
+
+        veiculo.setMarca(jComboBox3.getSelectedItem().toString());
+        veiculo.setModelo(modelo);
+        veiculo.setPlaca(placa);
+        veiculo.setAnoFabricacao(anoVeiculo);
+        veiculo.setCor(cor);
+        veiculo.setQuilometragem(km);
+        veiculo.setPreco(preco);
+        veiculo.setCombustivel(jComboBox1.getSelectedItem().toString());
+        veiculo.setCategoria(jComboBox6.getSelectedItem().toString());
+        veiculo.setDisponibilidade("disponivel");
+
+        VeiculoDAO dao = new VeiculoDAO();
+        dao.cadastrar(veiculo);
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Veículo cadastrado com sucesso!");
+
+    } catch (NumberFormatException e) {
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Ano, quilometragem e valor devem conter números válidos!");
+
+    } catch (java.sql.SQLException e) {
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Erro ao cadastrar veículo: " + e.getMessage());
+    }
     }//GEN-LAST:event_jButton3ActionPerformed
 
     /**

@@ -25,6 +25,9 @@ public class FuncionariosFrame extends javax.swing.JFrame {
         new FuncionarioService();
     
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
+    
+    private int idFuncionarioEmEdicao = -1;
+    
     /**
      * Creates new form FuncionariosFrame
      */
@@ -55,6 +58,11 @@ public FuncionariosFrame(Usuario usuario) {
     
     
 private void registrarFuncionario() {
+    
+        if (idFuncionarioEmEdicao != -1) {
+        atualizarFuncionario();
+        return;
+    }
 
     String nome = jTextField4.getText().trim();
     String telefone = jTextField5.getText().trim();
@@ -149,6 +157,9 @@ if (cargo.equalsIgnoreCase("GERENTE")) {
         jComboBox1.setSelectedIndex(0);
 
         // Atualizar tabela
+        
+        
+        
         carregarFuncionarios();
 
     } catch (Exception e) {
@@ -173,6 +184,167 @@ if (cargo.equalsIgnoreCase("GERENTE")) {
 
     } finally {
         Arrays.fill(senha, '\0');
+    }
+}
+
+private void atualizarFuncionario() {
+
+    char[] senha = jTextField2.getText().toCharArray();
+
+    try {
+        String nome = jTextField4.getText().trim();
+        String cpf = jTextField1.getText().trim();
+        String telefone = jTextField5.getText().trim();
+        String nomeUsuario = jTextField6.getText().trim();
+        String cargo = (String) jComboBox1.getSelectedItem();
+
+        if (nome.isEmpty() || cpf.isEmpty()
+                || telefone.isEmpty() || nomeUsuario.isEmpty()
+                || jComboBox1.getSelectedIndex() <= 0
+                || cargo.trim().isEmpty()) {
+
+            JOptionPane.showMessageDialog(this, "Preencha todos os campos!");
+            return;
+        }
+
+        Funcionario funcionario =
+                funcionarioService.buscarPorId(idFuncionarioEmEdicao);
+
+        if (funcionario == null) {
+            JOptionPane.showMessageDialog(this, "Funcionário não encontrado.");
+            return;
+        }
+
+        funcionario.setNome(nome);
+        funcionario.setCpf(cpf);
+        funcionario.setTelefone(telefone);
+        funcionario.setCargo(cargo);
+
+        Usuario usuario = null;
+
+        for (Usuario u : usuarioDAO.listar()) {
+            if (u.getIdFuncionario() == idFuncionarioEmEdicao) {
+                usuario = u;
+                break;
+            }
+        }
+
+        if (usuario == null) {
+            JOptionPane.showMessageDialog(this, "Conta de usuário não encontrada.");
+            return;
+        }
+
+        Usuario usuarioExistente = usuarioDAO.buscarPorUsuario(nomeUsuario);
+
+        if (usuarioExistente != null
+                && usuarioExistente.getIdFuncionario() != idFuncionarioEmEdicao) {
+
+            JOptionPane.showMessageDialog(this, "Este nome de usuário já está em uso!");
+            return;
+        }
+
+        funcionarioService.atualizar(funcionario);
+
+        usuario.setUsuario(nomeUsuario);
+
+        if (senha.length > 0) {
+            usuario.setSenha(LoginService.gerarHashSenha(senha));
+        }
+
+        usuario.setTipo(cargo.equalsIgnoreCase("GERENTE")
+                ? "admin" : "funcionario");
+
+        usuarioDAO.atualizar(usuario);
+
+        JOptionPane.showMessageDialog(this, "Funcionário atualizado com sucesso!");
+
+        idFuncionarioEmEdicao = -1;
+
+        jTextField4.setText("");
+        jTextField1.setText("");
+        jTextField5.setText("");
+        jTextField6.setText("");
+        jTextField2.setText("");
+        jComboBox1.setSelectedIndex(0);
+
+        carregarFuncionarios();
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Erro ao atualizar funcionário: " + e.getMessage(),
+                "Erro",
+                JOptionPane.ERROR_MESSAGE
+        );
+    } finally {
+        Arrays.fill(senha, '\0');
+    }
+}
+
+private void excluirFuncionario() {
+
+    int linha = jTable1.getSelectedRow();
+
+    if (linha == -1) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Selecione um funcionário na tabela."
+        );
+        return;
+    }
+
+    String cpf = jTable1.getValueAt(linha, 1).toString();
+
+    int confirmacao = JOptionPane.showConfirmDialog(
+            this,
+            "Tem certeza que deseja excluir este funcionário?",
+            "Confirmar exclusão",
+            JOptionPane.YES_NO_OPTION
+    );
+
+    if (confirmacao != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    try {
+
+        Funcionario funcionario =
+                funcionarioService.buscarPorCpf(cpf);
+
+        if (funcionario == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Funcionário não encontrado."
+            );
+            return;
+        }
+
+        int idFuncionario = funcionario.getIdFuncionario();
+
+        for (Usuario usuario : usuarioDAO.listar()) {
+            if (usuario.getIdFuncionario() == idFuncionario) {
+                usuarioDAO.excluir(usuario.getIdUsuario());
+                break;
+            }
+        }
+
+        funcionarioService.excluir(idFuncionario);
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Funcionário excluído com sucesso!"
+        );
+
+        carregarFuncionarios();
+
+    } catch (Exception e) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Erro ao excluir funcionário: " + e.getMessage(),
+                "Erro",
+                JOptionPane.ERROR_MESSAGE
+        );
     }
 }
 
@@ -426,6 +598,7 @@ private void carregarFuncionarios() {
         jButton4.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
         jButton4.setForeground(new java.awt.Color(255, 255, 255));
         jButton4.setText("Excluir");
+        jButton4.addActionListener(this::jButton4ActionPerformed);
         getContentPane().add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 400, -1, -1));
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/Funcionarios.png"))); // NOI18N
@@ -447,12 +620,51 @@ private void carregarFuncionarios() {
     }//GEN-LAST:event_jTextField6ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+int linha = jTable1.getSelectedRow();
+
+if (linha == -1) {
+    JOptionPane.showMessageDialog(this, "Selecione um funcionário na tabela.");
+    return;
+}
+
+String cpf = jTable1.getValueAt(linha, 1).toString();
+
+try {
+    Funcionario funcionario = funcionarioService.buscarPorCpf(cpf);
+
+    if (funcionario == null) {
+        JOptionPane.showMessageDialog(this, "Funcionário não encontrado.");
+        return;
+    }
+
+    idFuncionarioEmEdicao = funcionario.getIdFuncionario();
+
+    jTextField4.setText(funcionario.getNome());
+    jTextField1.setText(funcionario.getCpf());
+    jTextField5.setText(funcionario.getTelefone());
+    jComboBox1.setSelectedItem(funcionario.getCargo());
+
+    for (Usuario usuario : usuarioDAO.listar()) {
+        if (usuario.getIdFuncionario() == idFuncionarioEmEdicao) {
+            jTextField6.setText(usuario.getUsuario());
+            break;
+        }
+    }
+
+    jTextField2.setText("");
+
+} catch (Exception e) {
+    JOptionPane.showMessageDialog(this, "Erro ao carregar funcionário: " + e.getMessage());
+
+}    }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField2ActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+        excluirFuncionario();
+    }//GEN-LAST:event_jButton4ActionPerformed
 
     /**
      * @param args the command line arguments

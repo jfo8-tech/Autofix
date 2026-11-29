@@ -4,6 +4,10 @@
  */
 package view;
 
+import dao.VeiculoDAO;
+import model.Veiculo;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
 /**
  *
  * @author Aluno
@@ -16,8 +20,9 @@ public class VeiculosFrame extends javax.swing.JFrame {
      * Creates new form VeiculosFrame
      */
     public VeiculosFrame() {
-        initComponents();
-    }
+    initComponents();
+    carregarVeiculos();
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -28,6 +33,7 @@ public class VeiculosFrame extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jButton19 = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
         jButton18 = new javax.swing.JButton();
         jButton17 = new javax.swing.JButton();
@@ -62,6 +68,13 @@ public class VeiculosFrame extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jButton19.setBackground(new java.awt.Color(102, 0, 0));
+        jButton19.setFont(new java.awt.Font("Segoe UI Black", 1, 12)); // NOI18N
+        jButton19.setForeground(new java.awt.Color(255, 255, 255));
+        jButton19.setText("Excluir veículo do estoque");
+        jButton19.addActionListener(this::jButton19ActionPerformed);
+        getContentPane().add(jButton19, new org.netbeans.lib.awtextra.AbsoluteConstraints(680, 490, 210, -1));
 
         jLabel3.setFont(new java.awt.Font("Segoe UI Black", 3, 18)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(255, 255, 255));
@@ -98,12 +111,19 @@ public class VeiculosFrame extends javax.swing.JFrame {
 
             },
             new String [] {
-                "MARCA", "MODELO", "ANO", "CATEGORIA", "QUILOMETRAGEM", "VALOR"
+                "MARCA", "MODELO", "ANO", "CATEGORIA", "QUILOMETRAGEM", "VALOR", "ID"
             }
         ) {
-            boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false
+            Class[] types = new Class [] {
+                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Integer.class
             };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
@@ -112,6 +132,9 @@ public class VeiculosFrame extends javax.swing.JFrame {
         jTable1.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
         jTable1.setRowHeight(30);
         jScrollPane3.setViewportView(jTable1);
+        if (jTable1.getColumnModel().getColumnCount() > 0) {
+            jTable1.getColumnModel().getColumn(6).setResizable(false);
+        }
 
         jPanel2.add(jScrollPane3, java.awt.BorderLayout.CENTER);
 
@@ -128,7 +151,7 @@ public class VeiculosFrame extends javax.swing.JFrame {
 
         jPanel1.setBackground(new java.awt.Color(51, 0, 0));
         jPanel1.setForeground(new java.awt.Color(255, 255, 255));
-        jPanel1.setPreferredSize(new java.awt.Dimension(100, 550));
+        jPanel1.setPreferredSize(new java.awt.Dimension(100, 600));
 
         jButton16.setBackground(new java.awt.Color(102, 0, 0));
         jButton16.setFont(new java.awt.Font("Segoe UI Black", 0, 14)); // NOI18N
@@ -141,24 +164,28 @@ public class VeiculosFrame extends javax.swing.JFrame {
         jButton1.setFont(new java.awt.Font("Segoe UI Black", 0, 14)); // NOI18N
         jButton1.setForeground(new java.awt.Color(255, 255, 255));
         jButton1.setText("AUDI");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
         jPanel1.add(jButton1);
 
         jButton2.setBackground(new java.awt.Color(102, 0, 0));
         jButton2.setFont(new java.awt.Font("Segoe UI Black", 0, 14)); // NOI18N
         jButton2.setForeground(new java.awt.Color(255, 255, 255));
         jButton2.setText("BMW");
+        jButton2.addActionListener(this::jButton2ActionPerformed);
         jPanel1.add(jButton2);
 
         jButton3.setBackground(new java.awt.Color(102, 0, 0));
         jButton3.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
         jButton3.setForeground(new java.awt.Color(255, 255, 255));
         jButton3.setText("CHEVROLET");
+        jButton3.addActionListener(this::jButton3ActionPerformed);
         jPanel1.add(jButton3);
 
         jButton4.setBackground(new java.awt.Color(102, 0, 0));
         jButton4.setFont(new java.awt.Font("Segoe UI Black", 0, 14)); // NOI18N
         jButton4.setForeground(new java.awt.Color(255, 255, 255));
         jButton4.setText("FIAT");
+        jButton4.addActionListener(this::jButton4ActionPerformed);
         jPanel1.add(jButton4);
 
         jButton5.setBackground(new java.awt.Color(102, 0, 0));
@@ -172,6 +199,7 @@ public class VeiculosFrame extends javax.swing.JFrame {
         jButton6.setFont(new java.awt.Font("Segoe UI Black", 0, 14)); // NOI18N
         jButton6.setForeground(new java.awt.Color(255, 255, 255));
         jButton6.setText("HONDA");
+        jButton6.addActionListener(this::jButton6ActionPerformed);
         jPanel1.add(jButton6);
 
         jButton7.setBackground(new java.awt.Color(102, 0, 0));
@@ -192,30 +220,35 @@ public class VeiculosFrame extends javax.swing.JFrame {
         jButton9.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
         jButton9.setForeground(new java.awt.Color(255, 255, 255));
         jButton9.setText("MITSUBISHI");
+        jButton9.addActionListener(this::jButton9ActionPerformed);
         jPanel1.add(jButton9);
 
         jButton10.setBackground(new java.awt.Color(102, 0, 0));
         jButton10.setFont(new java.awt.Font("Segoe UI Black", 0, 14)); // NOI18N
         jButton10.setForeground(new java.awt.Color(255, 255, 255));
         jButton10.setText("NISSAN");
+        jButton10.addActionListener(this::jButton10ActionPerformed);
         jPanel1.add(jButton10);
 
         jButton11.setBackground(new java.awt.Color(102, 0, 0));
         jButton11.setFont(new java.awt.Font("Segoe UI Black", 0, 14)); // NOI18N
         jButton11.setForeground(new java.awt.Color(255, 255, 255));
         jButton11.setText("PEUGEOT");
+        jButton11.addActionListener(this::jButton11ActionPerformed);
         jPanel1.add(jButton11);
 
         jButton12.setBackground(new java.awt.Color(102, 0, 0));
         jButton12.setFont(new java.awt.Font("Segoe UI Black", 0, 14)); // NOI18N
         jButton12.setForeground(new java.awt.Color(255, 255, 255));
         jButton12.setText("RENAULT");
+        jButton12.addActionListener(this::jButton12ActionPerformed);
         jPanel1.add(jButton12);
 
         jButton13.setBackground(new java.awt.Color(102, 0, 0));
         jButton13.setFont(new java.awt.Font("Segoe UI Black", 0, 14)); // NOI18N
         jButton13.setForeground(new java.awt.Color(255, 255, 255));
         jButton13.setText("SUBARU");
+        jButton13.addActionListener(this::jButton13ActionPerformed);
         jPanel1.add(jButton13);
 
         jButton14.setBackground(new java.awt.Color(102, 0, 0));
@@ -229,6 +262,7 @@ public class VeiculosFrame extends javax.swing.JFrame {
         jButton15.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
         jButton15.setForeground(new java.awt.Color(255, 255, 255));
         jButton15.setText("VOLKSWAGEM");
+        jButton15.addActionListener(this::jButton15ActionPerformed);
         jPanel1.add(jButton15);
 
         jScrollPane1.setViewportView(jPanel1);
@@ -264,23 +298,23 @@ public class VeiculosFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        // TODO add your handling code here:
+    carregarVeiculosPorMarca("Ford");
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
-        // TODO add your handling code here:
+    carregarVeiculosPorMarca("Hyundai");
     }//GEN-LAST:event_jButton7ActionPerformed
 
     private void jButton14ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton14ActionPerformed
-        // TODO add your handling code here:
+    carregarVeiculosPorMarca("Toyota");
     }//GEN-LAST:event_jButton14ActionPerformed
 
     private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton8ActionPerformed
-        // TODO add your handling code here:
+    carregarVeiculosPorMarca("Jeep");
     }//GEN-LAST:event_jButton8ActionPerformed
 
     private void jButton16ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton16ActionPerformed
-        // TODO add your handling code here:
+        carregarVeiculos();
     }//GEN-LAST:event_jButton16ActionPerformed
 
     private void jButton17ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton17ActionPerformed
@@ -295,9 +329,173 @@ tela.setVisible(true);
 this.dispose();
     }//GEN-LAST:event_jButton18ActionPerformed
 
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    carregarVeiculosPorMarca("Audi");
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    carregarVeiculosPorMarca("BMW");
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+    carregarVeiculosPorMarca("Chevrolet");
+    }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+    carregarVeiculosPorMarca("FIAT");
+    }//GEN-LAST:event_jButton4ActionPerformed
+
+    private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
+    carregarVeiculosPorMarca("Honda");
+    }//GEN-LAST:event_jButton6ActionPerformed
+
+    private void jButton9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton9ActionPerformed
+    carregarVeiculosPorMarca("Mitsubishi");
+    }//GEN-LAST:event_jButton9ActionPerformed
+
+    private void jButton10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton10ActionPerformed
+    carregarVeiculosPorMarca("Nissan");
+    }//GEN-LAST:event_jButton10ActionPerformed
+
+    private void jButton11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton11ActionPerformed
+    carregarVeiculosPorMarca("Peugeot");
+    }//GEN-LAST:event_jButton11ActionPerformed
+
+    private void jButton12ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton12ActionPerformed
+    carregarVeiculosPorMarca("Renault");
+    }//GEN-LAST:event_jButton12ActionPerformed
+
+    private void jButton13ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton13ActionPerformed
+    carregarVeiculosPorMarca("Subaru");
+    }//GEN-LAST:event_jButton13ActionPerformed
+
+    private void jButton15ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton15ActionPerformed
+    carregarVeiculosPorMarca("Volkswagen");
+    }//GEN-LAST:event_jButton15ActionPerformed
+
+    private void jButton19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton19ActionPerformed
+        int linhaSelecionada = jTable1.getSelectedRow();
+
+if (linhaSelecionada == -1) {
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "Selecione um veículo na tabela.");
+    return;
+}
+
+int id = Integer.parseInt(
+        jTable1.getValueAt(linhaSelecionada, 6).toString()
+);
+
+int confirmacao = javax.swing.JOptionPane.showConfirmDialog(
+        this,
+        "Deseja realmente excluir este veículo do estoque?",
+        "Confirmar exclusão",
+        javax.swing.JOptionPane.YES_NO_OPTION
+);
+
+if (confirmacao == javax.swing.JOptionPane.YES_OPTION) {
+
+    try {
+        VeiculoDAO dao = new VeiculoDAO();
+        dao.excluir(id);
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Veículo excluído com sucesso!");
+
+        carregarVeiculos();
+
+    } catch (java.sql.SQLException e) {
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Erro ao excluir veículo: " + e.getMessage());
+    }
+}
+    }//GEN-LAST:event_jButton19ActionPerformed
+
     /**
      * @param args the command line arguments
      */
+    private void carregarVeiculos() {
+
+    DefaultTableModel modelo =
+            (DefaultTableModel) jTable1.getModel();
+
+    modelo.setRowCount(0);
+
+    try {
+        VeiculoDAO dao = new VeiculoDAO();
+        List<Veiculo> veiculos = dao.listar();
+
+        int quantidade = 0;
+
+        for (Veiculo veiculo : veiculos) {
+
+            if ("disponivel".equalsIgnoreCase(
+                    veiculo.getDisponibilidade())) {
+
+                modelo.addRow(new Object[]{
+                veiculo.getMarca(),
+                veiculo.getModelo(),
+                veiculo.getAnoFabricacao(),
+                veiculo.getCategoria(),
+                veiculo.getQuilometragem(),
+                "R$ " + veiculo.getPreco().toPlainString(),
+    veiculo.getIdVeiculo()
+});
+
+                quantidade++;
+            }
+        }
+
+        jLabel3.setText(String.valueOf(quantidade));
+
+    } catch (java.sql.SQLException e) {
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Erro ao carregar veículos: " + e.getMessage());
+    }
+}
+ private void carregarVeiculosPorMarca(String marca) {
+
+    DefaultTableModel modelo =
+            (DefaultTableModel) jTable1.getModel();
+
+    modelo.setRowCount(0);
+
+    try {
+        VeiculoDAO dao = new VeiculoDAO();
+        List<Veiculo> veiculos = dao.listar();
+
+        int quantidade = 0;
+
+        for (Veiculo veiculo : veiculos) {
+
+            if ("disponivel".equalsIgnoreCase(
+                    veiculo.getDisponibilidade())
+                    && veiculo.getMarca().equalsIgnoreCase(marca)) {
+
+                modelo.addRow(new Object[]{
+                    veiculo.getMarca(),
+                    veiculo.getModelo(),
+                    veiculo.getAnoFabricacao(),
+                    veiculo.getCategoria(),
+                    veiculo.getQuilometragem(),
+                    "R$ " + veiculo.getPreco().toPlainString(),
+                    veiculo.getIdVeiculo()
+});
+
+                quantidade++;
+            }
+        }
+
+        jLabel3.setText(String.valueOf(quantidade));
+
+    } catch (java.sql.SQLException e) {
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Erro ao filtrar veículos: " + e.getMessage());
+    }
+}
+    
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
@@ -331,6 +529,7 @@ this.dispose();
     private javax.swing.JButton jButton16;
     private javax.swing.JButton jButton17;
     private javax.swing.JButton jButton18;
+    private javax.swing.JButton jButton19;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
     private javax.swing.JButton jButton4;

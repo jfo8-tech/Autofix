@@ -17,7 +17,7 @@ public class VeiculoDAO {
 
         String sql = "INSERT INTO veiculos "
                 + "(marca, modelo, ano_fabricacao, cor, placa, "
-                + "quilometragem, preco, categoria, combustivel, disponibilidade) "
+                + "quilometragem, valor, categoria, combustivel, disponibilidade) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conexao = Conexao.conectar();
@@ -67,7 +67,7 @@ public class VeiculoDAO {
     // Buscar veículo pelo ID
     public Veiculo buscarPorId(int id) throws SQLException {
 
-        String sql = "SELECT * FROM veiculos WHERE id_veiculos = ?";
+        String sql = "SELECT * FROM veiculos WHERE id_veiculo = ?";
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -109,9 +109,9 @@ public class VeiculoDAO {
 
         String sql = "UPDATE veiculos SET "
                 + "marca = ?, modelo = ?, ano_fabricacao = ?, cor = ?, "
-                + "placa = ?, quilometragem = ?, preco = ?, categoria = ?, "
+                + "placa = ?, quilometragem = ?, valor = ?, categoria = ?, "
                 + "combustivel = ?, disponibilidade = ? "
-                + "WHERE id_veiculos = ?";
+                + "WHERE id_veiculo = ?";
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -135,7 +135,7 @@ public class VeiculoDAO {
     // Excluir veículo
     public void excluir(int id) throws SQLException {
 
-        String sql = "DELETE FROM veiculos WHERE id_veiculos = ?";
+        String sql = "DELETE FROM veiculos WHERE id_veiculo = ?";
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -150,14 +150,14 @@ public class VeiculoDAO {
 
         Veiculo veiculo = new Veiculo();
 
-        veiculo.setIdVeiculo(rs.getInt("id_veiculos"));
+        veiculo.setIdVeiculo(rs.getInt("id_veiculo"));
         veiculo.setMarca(rs.getString("marca"));
         veiculo.setModelo(rs.getString("modelo"));
         veiculo.setAnoFabricacao(rs.getInt("ano_fabricacao"));
         veiculo.setCor(rs.getString("cor"));
         veiculo.setPlaca(rs.getString("placa"));
         veiculo.setQuilometragem(rs.getInt("quilometragem"));
-        veiculo.setPreco(rs.getBigDecimal("preco"));
+        veiculo.setPreco(rs.getBigDecimal("valor"));
         veiculo.setCategoria(rs.getString("categoria"));
         veiculo.setCombustivel(rs.getString("combustivel"));
         veiculo.setDisponibilidade(rs.getString("disponibilidade"));
