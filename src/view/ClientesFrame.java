@@ -4,11 +4,23 @@
  */
 package view;
 
+import model.Cliente;
+import service.ClienteService;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author Aluno
  */
 public class ClientesFrame extends javax.swing.JFrame {
+    
+    private final ClienteService clienteService = new ClienteService();
+    
+    private List<Cliente> clientesExibidos = new java.util.ArrayList<>();
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ClientesFrame.class.getName());
 
@@ -18,6 +30,35 @@ public class ClientesFrame extends javax.swing.JFrame {
     public ClientesFrame() {
         initComponents();
     }
+    
+    private void carregarClientes() {
+    try {
+        DefaultTableModel modelo =
+                (DefaultTableModel) jTable1.getModel();
+
+        modelo.setRowCount(0);
+        
+        clientesExibidos.clear();
+
+        List<Cliente> clientes = clienteService.listar();
+
+        for (Cliente cliente : clientes) {
+            clientesExibidos.add(cliente);
+            modelo.addRow(new Object[]{
+                cliente.getNome(),
+                cliente.getCpf(),
+                cliente.getTelefone(),
+                cliente.getEmail()
+            });
+        }
+
+        jLabel5.setText(String.valueOf(clientes.size()));
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this,
+                "Erro ao carregar clientes: " + e.getMessage());
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -28,10 +69,20 @@ public class ClientesFrame extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jButton5 = new javax.swing.JButton();
+        jTextField2 = new javax.swing.JTextField();
+        jTextField4 = new javax.swing.JTextField();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel10 = new javax.swing.JLabel();
         jButton3 = new javax.swing.JButton();
         jTextField1 = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
+        jTextField3 = new javax.swing.JTextField();
+        jTextField5 = new javax.swing.JTextField();
+        jLabel11 = new javax.swing.JLabel();
+        jLabel9 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jButton2 = new javax.swing.JButton();
         jButton1 = new javax.swing.JButton();
@@ -44,12 +95,41 @@ public class ClientesFrame extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        jButton5.setBackground(new java.awt.Color(102, 0, 0));
+        jButton5.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
+        jButton5.setForeground(new java.awt.Color(255, 255, 255));
+        jButton5.setText("Excluir Cliente");
+        jButton5.addActionListener(this::jButton5ActionPerformed);
+        getContentPane().add(jButton5, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 500, 120, 20));
+
+        jTextField2.setBackground(new java.awt.Color(102, 0, 0));
+        jTextField2.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
+        jTextField2.setForeground(new java.awt.Color(255, 255, 255));
+        getContentPane().add(jTextField2, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 190, 180, -1));
+
+        jTextField4.setBackground(new java.awt.Color(102, 0, 0));
+        jTextField4.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
+        jTextField4.setForeground(new java.awt.Color(255, 255, 255));
+        getContentPane().add(jTextField4, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 190, 180, -1));
+
+        jLabel7.setBackground(new java.awt.Color(102, 0, 0));
+        jLabel7.setFont(new java.awt.Font("Segoe UI Black", 1, 24)); // NOI18N
+        jLabel7.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel7.setText("Adicionar Cliente:");
+        getContentPane().add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 140, -1, -1));
+
+        jLabel10.setBackground(new java.awt.Color(102, 0, 0));
+        jLabel10.setFont(new java.awt.Font("Segoe UI Black", 3, 14)); // NOI18N
+        jLabel10.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel10.setText("Nome completo");
+        getContentPane().add(jLabel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 170, -1, -1));
+
         jButton3.setBackground(new java.awt.Color(102, 0, 0));
         jButton3.setFont(new java.awt.Font("Segoe UI Black", 1, 18)); // NOI18N
         jButton3.setForeground(new java.awt.Color(255, 255, 255));
         jButton3.setText("Menu Principal");
         jButton3.addActionListener(this::jButton3ActionPerformed);
-        getContentPane().add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 100, -1, -1));
+        getContentPane().add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 30, -1, -1));
 
         jTextField1.setBackground(new java.awt.Color(102, 0, 0));
         jTextField1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
@@ -81,24 +161,55 @@ public class ClientesFrame extends javax.swing.JFrame {
         });
         jScrollPane1.setViewportView(jTable1);
 
-        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 140, 510, 380));
+        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 190, 460, 330));
+
+        jTextField3.setBackground(new java.awt.Color(102, 0, 0));
+        jTextField3.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
+        jTextField3.setForeground(new java.awt.Color(255, 255, 255));
+        jTextField3.addActionListener(this::jTextField3ActionPerformed);
+        getContentPane().add(jTextField3, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 240, 180, -1));
+
+        jTextField5.setBackground(new java.awt.Color(102, 0, 0));
+        jTextField5.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
+        jTextField5.setForeground(new java.awt.Color(255, 255, 255));
+        jTextField5.addActionListener(this::jTextField5ActionPerformed);
+        getContentPane().add(jTextField5, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 240, 180, -1));
+
+        jLabel11.setBackground(new java.awt.Color(102, 0, 0));
+        jLabel11.setFont(new java.awt.Font("Segoe UI Black", 3, 14)); // NOI18N
+        jLabel11.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel11.setText("Telefone");
+        getContentPane().add(jLabel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 210, -1, 30));
+
+        jLabel9.setBackground(new java.awt.Color(102, 0, 0));
+        jLabel9.setFont(new java.awt.Font("Segoe UI Black", 3, 14)); // NOI18N
+        jLabel9.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel9.setText("CPF");
+        getContentPane().add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 170, -1, -1));
+
+        jLabel8.setBackground(new java.awt.Color(102, 0, 0));
+        jLabel8.setFont(new java.awt.Font("Segoe UI Black", 3, 14)); // NOI18N
+        jLabel8.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel8.setText("E - mail");
+        getContentPane().add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 220, -1, 20));
 
         jLabel4.setBackground(new java.awt.Color(102, 0, 0));
         jLabel4.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel4.setText("Procurar Clientes (NOME OU CPF)");
-        getContentPane().add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 130, 180, 20));
+        jLabel4.setText("Procurar Clientes (NOME COMPLETO)");
+        getContentPane().add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 130, 210, 20));
 
         jButton2.setFont(new java.awt.Font("Segoe UI Black", 1, 14)); // NOI18N
         jButton2.setForeground(new java.awt.Color(102, 0, 0));
         jButton2.setText("Buscar");
         jButton2.addActionListener(this::jButton2ActionPerformed);
-        getContentPane().add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 190, 90, 30));
+        getContentPane().add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 110, 90, 30));
 
         jButton1.setBackground(new java.awt.Color(102, 0, 0));
         jButton1.setFont(new java.awt.Font("Segoe UI Black", 1, 18)); // NOI18N
         jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setText("Novo Cliente");
-        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(800, 100, -1, -1));
+        jButton1.setText("Cadastrar Cliente");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
+        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 280, 370, -1));
 
         jLabel3.setBackground(new java.awt.Color(102, 0, 0));
         jLabel3.setFont(new java.awt.Font("Segoe UI Black", 3, 14)); // NOI18N
@@ -137,7 +248,37 @@ public class ClientesFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
+        String pesquisa = jTextField1.getText().trim().toLowerCase();
+
+try {
+    DefaultTableModel modelo =
+            (DefaultTableModel) jTable1.getModel();
+
+    modelo.setRowCount(0);
+    clientesExibidos.clear();
+
+    List<Cliente> todosClientes = clienteService.listar();
+    
+    jLabel5.setText(String.valueOf(todosClientes.size()));
+
+    for (Cliente cliente : todosClientes) {
+        if (cliente.getNome().toLowerCase().contains(pesquisa)) {
+
+            clientesExibidos.add(cliente);
+
+            modelo.addRow(new Object[]{
+                cliente.getNome(),
+                cliente.getCpf(),
+                cliente.getTelefone(),
+                cliente.getEmail()
+            });
+        }
+    }
+
+} catch (Exception e) {
+    JOptionPane.showMessageDialog(this,
+            "Erro ao pesquisar clientes: " + e.getMessage());
+}
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
@@ -145,6 +286,75 @@ public class ClientesFrame extends javax.swing.JFrame {
 tela.setVisible(true);
 this.dispose();
     }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        try {
+    Cliente cliente = new Cliente();
+
+    cliente.setNome(jTextField4.getText().trim());
+    cliente.setCpf(jTextField2.getText().trim());
+    cliente.setTelefone(jTextField5.getText().trim());
+    cliente.setEmail(jTextField3.getText().trim());
+    cliente.setEndereco("");
+    cliente.setDataCadastro(LocalDate.now());
+
+    clienteService.cadastrar(cliente);
+
+    JOptionPane.showMessageDialog(this,
+            "Cliente cadastrado com sucesso!");
+
+    jTextField4.setText("");
+    jTextField2.setText("");
+    jTextField5.setText("");
+    jTextField3.setText("");
+
+    carregarClientes();
+
+} catch (Exception e) {
+    JOptionPane.showMessageDialog(this,
+            "Erro ao cadastrar cliente: " + e.getMessage());
+}
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField3ActionPerformed
+
+    private void jTextField5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField5ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField5ActionPerformed
+
+    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
+        int linha = jTable1.getSelectedRow();
+
+if (linha == -1) {
+    JOptionPane.showMessageDialog(this,
+            "Selecione um cliente na tabela.");
+    return;
+}
+
+int resposta = JOptionPane.showConfirmDialog(this,
+        "Deseja realmente excluir este cliente?",
+        "Confirmar exclusão",
+        JOptionPane.YES_NO_OPTION);
+
+if (resposta == JOptionPane.YES_OPTION) {
+    try {
+        Cliente cliente = clientesExibidos.get(linha);
+
+        clienteService.excluir(cliente.getIdCliente());
+
+        JOptionPane.showMessageDialog(this,
+                "Cliente excluído com sucesso!");
+
+        carregarClientes();
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+                "Erro ao excluir cliente: " + e.getMessage());
+    }
+}
+    }//GEN-LAST:event_jButton5ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -175,14 +385,24 @@ this.dispose();
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
+    private javax.swing.JButton jButton5;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable jTable1;
     private javax.swing.JTextField jTextField1;
+    private javax.swing.JTextField jTextField2;
+    private javax.swing.JTextField jTextField3;
+    private javax.swing.JTextField jTextField4;
+    private javax.swing.JTextField jTextField5;
     // End of variables declaration//GEN-END:variables
 }
