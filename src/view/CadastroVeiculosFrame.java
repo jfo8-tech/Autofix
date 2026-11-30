@@ -12,6 +12,7 @@ import java.math.BigDecimal;
  * @author citia
  */
 public class CadastroVeiculosFrame extends javax.swing.JFrame {
+    private model.Usuario usuarioLogado;
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(CadastroVeiculosFrame.class.getName());
 
@@ -19,8 +20,13 @@ public class CadastroVeiculosFrame extends javax.swing.JFrame {
      * Creates new form CadastroVeiculosFrame
      */
     public CadastroVeiculosFrame() {
-        initComponents();
-    }
+    this(null);
+}
+
+    public CadastroVeiculosFrame(model.Usuario usuarioLogado) {
+    this.usuarioLogado = usuarioLogado;
+    initComponents();
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -190,7 +196,7 @@ public class CadastroVeiculosFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jComboBox6ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        PrincipalFrame tela = new PrincipalFrame();
+        PrincipalFrame tela = new PrincipalFrame(usuarioLogado);
 tela.setVisible(true);
 this.dispose();
     }//GEN-LAST:event_jButton2ActionPerformed

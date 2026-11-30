@@ -330,7 +330,7 @@ public class VeiculosFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton17ActionPerformed
 
     private void jButton18ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton18ActionPerformed
-        CadastroVeiculosFrame tela = new CadastroVeiculosFrame();
+        CadastroVeiculosFrame tela = new CadastroVeiculosFrame(usuarioLogado);
 tela.setVisible(true);
 this.dispose();
     }//GEN-LAST:event_jButton18ActionPerformed
