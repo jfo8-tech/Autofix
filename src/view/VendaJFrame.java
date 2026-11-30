@@ -4,21 +4,108 @@
  */
 package view;
 
+import dao.ClienteDAO;
+import model.Cliente;
+import java.util.List;
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+import dao.VeiculoDAO;
+import model.Veiculo;
+import java.util.ArrayList;
+import java.math.BigDecimal;
+
 /**
  *
  * @author citia
  */
 public class VendaJFrame extends javax.swing.JFrame {
+    private List<Veiculo> veiculosCarregados = new ArrayList<>();
+    private model.Usuario usuarioLogado;
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VendaJFrame.class.getName());
 
     /**
      * Creates new form VendaJFrame
      */
-    public VendaJFrame() {
-        initComponents();
-    }
+public VendaJFrame() {
+    this(null);
+}
 
+public VendaJFrame(model.Usuario usuarioLogado) {
+    this.usuarioLogado = usuarioLogado;
+    initComponents();
+    carregarClientes();
+    carregarVeiculos();
+    atualizarIndicadores();
+}
+
+    private void carregarClientes() {
+    try {
+        ClienteDAO dao = new ClienteDAO();
+        List<Cliente> clientes = dao.listar();
+
+        cbCliente.removeAllItems();
+        cbCliente.addItem("Selecione um cliente...");
+
+        for (Cliente cliente : clientes) {
+            cbCliente.addItem(cliente.getIdCliente() + " - " + cliente.getNome());
+        }
+
+    } catch (SQLException erro) {
+        JOptionPane.showMessageDialog(this,
+                "Erro ao carregar clientes: " + erro.getMessage());
+    }
+}
+    private void carregarVeiculos() {
+    try {
+        VeiculoDAO dao = new VeiculoDAO();
+        veiculosCarregados = dao.listar();
+
+        cbVeiculo.removeAllItems();
+        cbVeiculo.addItem("Selecione um veículo...");
+
+        for (Veiculo veiculo : veiculosCarregados) {
+            cbVeiculo.addItem(
+                    veiculo.getIdVeiculo() + " - "
+                    + veiculo.getMarca() + " "
+                    + veiculo.getModelo() + " - "
+                    + veiculo.getPlaca()
+            );
+        }
+
+    } catch (SQLException erro) {
+        JOptionPane.showMessageDialog(this,
+                "Erro ao carregar veículos: " + erro.getMessage());
+    }
+}
+    private void calcularTotal() {
+    try {
+        BigDecimal valor = new BigDecimal(txtValor1.getText().replace(",", "."));
+
+        String descontoTexto = txtDesconto1.getText().trim();
+
+        BigDecimal desconto = descontoTexto.isEmpty()
+                ? BigDecimal.ZERO
+                : new BigDecimal(descontoTexto.replace(",", "."));
+
+        if (desconto.compareTo(BigDecimal.ZERO) < 0
+                || desconto.compareTo(valor) > 0) {
+            txtTotal.setText("");
+            return;
+        }
+
+        BigDecimal total = valor.subtract(desconto);
+
+        txtTotal.setText(total.toString());
+
+    } catch (NumberFormatException erro) {
+        txtTotal.setText("");
+    }
+}
+    
+    
+    
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -67,6 +154,12 @@ public class VendaJFrame extends javax.swing.JFrame {
 
         txtDesconto1.setBackground(new java.awt.Color(102, 0, 0));
         txtDesconto1.setForeground(new java.awt.Color(255, 255, 255));
+        txtDesconto1.addActionListener(this::txtDesconto1ActionPerformed);
+        txtDesconto1.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txtDesconto1KeyReleased(evt);
+            }
+        });
         getContentPane().add(txtDesconto1, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 250, 240, -1));
 
         jLabel9.setForeground(new java.awt.Color(255, 255, 255));
@@ -83,7 +176,7 @@ public class VendaJFrame extends javax.swing.JFrame {
 
         jLabel7.setForeground(new java.awt.Color(255, 255, 255));
         jLabel7.setText("VALOR DO VEÍCULO:");
-        getContentPane().add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 280, 110, -1));
+        getContentPane().add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 280, 150, -1));
 
         jLabel6.setBackground(new java.awt.Color(255, 255, 255));
         jLabel6.setForeground(new java.awt.Color(255, 255, 255));
@@ -141,18 +234,27 @@ public class VendaJFrame extends javax.swing.JFrame {
         getContentPane().add(txtValor1, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 300, 240, -1));
 
         jLabel12.setBackground(new java.awt.Color(102, 0, 0));
-        jLabel12.setFont(new java.awt.Font("Segoe UI Black", 1, 24)); // NOI18N
+        jLabel12.setFont(new java.awt.Font("Segoe UI Black", 1, 12)); // NOI18N
         jLabel12.setForeground(new java.awt.Color(255, 255, 255));
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel12.setText("00");
         jLabel12.setOpaque(true);
-        getContentPane().add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(860, 400, 40, 30));
+        jLabel12.addAncestorListener(new javax.swing.event.AncestorListener() {
+            public void ancestorAdded(javax.swing.event.AncestorEvent evt) {
+                jLabel12AncestorAdded(evt);
+            }
+            public void ancestorMoved(javax.swing.event.AncestorEvent evt) {
+            }
+            public void ancestorRemoved(javax.swing.event.AncestorEvent evt) {
+            }
+        });
+        getContentPane().add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(860, 400, 90, 30));
 
         jLabel14.setBackground(new java.awt.Color(102, 0, 0));
         jLabel14.setFont(new java.awt.Font("Segoe UI Black", 1, 24)); // NOI18N
         jLabel14.setForeground(new java.awt.Color(255, 255, 255));
         jLabel14.setText("Vendas realizadas:");
-        getContentPane().add(jLabel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(360, 390, 290, 50));
+        getContentPane().add(jLabel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(360, 390, 250, 50));
 
         jLabel15.setBackground(new java.awt.Color(102, 0, 0));
         jLabel15.setFont(new java.awt.Font("Segoe UI Black", 1, 24)); // NOI18N
@@ -160,6 +262,15 @@ public class VendaJFrame extends javax.swing.JFrame {
         jLabel15.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel15.setText("00");
         jLabel15.setOpaque(true);
+        jLabel15.addAncestorListener(new javax.swing.event.AncestorListener() {
+            public void ancestorAdded(javax.swing.event.AncestorEvent evt) {
+                jLabel15AncestorAdded(evt);
+            }
+            public void ancestorMoved(javax.swing.event.AncestorEvent evt) {
+            }
+            public void ancestorRemoved(javax.swing.event.AncestorEvent evt) {
+            }
+        });
         getContentPane().add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 400, 40, 30));
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/view/vendas (1).png"))); // NOI18N
@@ -169,18 +280,126 @@ public class VendaJFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void cbVeiculoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbVeiculoActionPerformed
-        // TODO add your handling code here:
+        int indice = cbVeiculo.getSelectedIndex();
+
+    if (indice > 0) {
+        Veiculo veiculo = veiculosCarregados.get(indice - 1);
+
+        txtValor1.setText(veiculo.getPreco().toString());
+
+    } else {
+        txtValor1.setText("");
+    }
+
+    calcularTotal();
+        
     }//GEN-LAST:event_cbVeiculoActionPerformed
 
     private void btnRegistrarVendaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarVendaActionPerformed
-        // TODO add your handling code here:
+        try {
+
+        if (cbCliente.getSelectedIndex() == 0
+                || cbVeiculo.getSelectedIndex() == 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Selecione um cliente e um veículo.");
+            return;
+        }
+
+        if (usuarioLogado == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível identificar o funcionário logado.");
+            return;
+        }
+
+        int idCliente = Integer.parseInt(
+                cbCliente.getSelectedItem().toString().split(" - ")[0]
+        );
+
+        Veiculo veiculo = veiculosCarregados.get(
+                cbVeiculo.getSelectedIndex() - 1
+        );
+
+        java.math.BigDecimal valor = veiculo.getPreco();
+
+        String descontoTexto = txtDesconto1.getText().trim();
+
+        java.math.BigDecimal desconto = descontoTexto.isEmpty()
+                ? java.math.BigDecimal.ZERO
+                : new java.math.BigDecimal(descontoTexto.replace(",", "."));
+
+        if (desconto.compareTo(java.math.BigDecimal.ZERO) < 0
+                || desconto.compareTo(valor) > 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Desconto inválido.");
+            return;
+        }
+
+        java.math.BigDecimal total = valor.subtract(desconto);
+
+        model.Venda venda = new model.Venda();
+
+        venda.setIdCliente(idCliente);
+        venda.setIdFuncionario(usuarioLogado.getIdFuncionario());
+        venda.setIdVeiculo(veiculo.getIdVeiculo());
+        venda.setDataVenda(java.time.LocalDate.now());
+        venda.setValorVeiculo(valor);
+        venda.setDesconto(desconto);
+        venda.setTotal(total);
+        venda.setPagamento("Não informado");
+        venda.setVenda("concluida");
+
+        venda.setMarcaVeiculo(veiculo.getMarca());
+        venda.setModeloVeiculo(veiculo.getModelo());
+        venda.setPlacaVeiculo(veiculo.getPlaca());
+
+        dao.VendaDAO vendaDAO = new dao.VendaDAO();
+        vendaDAO.cadastrar(venda);
+
+        dao.VeiculoDAO veiculoDAO = new dao.VeiculoDAO();
+        veiculoDAO.excluir(veiculo.getIdVeiculo());
+
+        JOptionPane.showMessageDialog(this,
+                "Venda registrada com sucesso!");
+
+        carregarVeiculos();
+
+        cbCliente.setSelectedIndex(0);
+        txtValor1.setText("");
+        txtDesconto1.setText("");
+        txtTotal.setText("");
+        txtData1.setText("");
+
+    } catch (Exception erro) {
+
+        JOptionPane.showMessageDialog(this,
+                "Erro ao registrar venda: " + erro.getMessage());
+    }
+
     }//GEN-LAST:event_btnRegistrarVendaActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        PrincipalFrame tela = new PrincipalFrame();
+        PrincipalFrame tela = new PrincipalFrame(usuarioLogado);
 tela.setVisible(true);
 this.dispose();
     }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void txtDesconto1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDesconto1ActionPerformed
+        calcularTotal();
+    }//GEN-LAST:event_txtDesconto1ActionPerformed
+
+    private void txtDesconto1KeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtDesconto1KeyReleased
+        calcularTotal();
+    }//GEN-LAST:event_txtDesconto1KeyReleased
+
+    private void jLabel15AncestorAdded(javax.swing.event.AncestorEvent evt) {//GEN-FIRST:event_jLabel15AncestorAdded
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jLabel15AncestorAdded
+
+    private void jLabel12AncestorAdded(javax.swing.event.AncestorEvent evt) {//GEN-FIRST:event_jLabel12AncestorAdded
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jLabel12AncestorAdded
 
     /**
      * @param args the command line arguments
@@ -230,4 +449,30 @@ this.dispose();
     private javax.swing.JTextField txtTotal;
     private javax.swing.JTextField txtValor1;
     // End of variables declaration//GEN-END:variables
+
+    private void atualizarIndicadores() {
+
+    try {
+        dao.VendaDAO dao = new dao.VendaDAO();
+
+        int quantidade = dao.contarVendasRealizadas();
+        java.math.BigDecimal total = dao.calcularTotalArrecadado();
+
+        jLabel15.setText(String.valueOf(quantidade));
+
+        jLabel12.setText(
+            java.text.NumberFormat.getCurrencyInstance(
+                new java.util.Locale("pt", "BR")
+            ).format(total)
+        );
+
+    } catch (java.sql.SQLException e) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this,
+            "Erro ao carregar os indicadores: " + e.getMessage()
+        );
+    }
 }
+    }
+
+

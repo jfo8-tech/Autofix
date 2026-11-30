@@ -17,6 +17,7 @@ import javax.swing.table.DefaultTableModel;
  * @author Aluno
  */
 public class ClientesFrame extends javax.swing.JFrame {
+    private model.Usuario usuarioLogado;
     
     private final ClienteService clienteService = new ClienteService();
     
@@ -28,6 +29,11 @@ public class ClientesFrame extends javax.swing.JFrame {
      * Creates new form ClientesFrame
      */
     public ClientesFrame() {
+    this(null);
+}
+
+    public ClientesFrame(model.Usuario usuarioLogado) {
+    this.usuarioLogado = usuarioLogado;
     initComponents();
     setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
     carregarClientes();
@@ -284,7 +290,7 @@ try {
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        PrincipalFrame tela = new PrincipalFrame();
+        PrincipalFrame tela = new PrincipalFrame(usuarioLogado);
 tela.setVisible(true);
 this.dispose();
     }//GEN-LAST:event_jButton3ActionPerformed

@@ -13,6 +13,7 @@ import javax.swing.table.DefaultTableModel;
  * @author Aluno
  */
 public class VeiculosFrame extends javax.swing.JFrame {
+    private model.Usuario usuarioLogado;
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VeiculosFrame.class.getName());
 
@@ -20,6 +21,11 @@ public class VeiculosFrame extends javax.swing.JFrame {
      * Creates new form VeiculosFrame
      */
     public VeiculosFrame() {
+    this(null);
+}
+
+    public VeiculosFrame(model.Usuario usuarioLogado) {
+    this.usuarioLogado = usuarioLogado;
     initComponents();
     carregarVeiculos();
 }
@@ -318,9 +324,9 @@ public class VeiculosFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton16ActionPerformed
 
     private void jButton17ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton17ActionPerformed
-        PrincipalFrame tela = new PrincipalFrame();
-tela.setVisible(true);
-this.dispose();
+    PrincipalFrame tela = new PrincipalFrame(usuarioLogado);
+    tela.setVisible(true);
+    this.dispose();
     }//GEN-LAST:event_jButton17ActionPerformed
 
     private void jButton18ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton18ActionPerformed

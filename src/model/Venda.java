@@ -1,3 +1,4 @@
+
 package model;
 
 import java.math.BigDecimal;
@@ -10,30 +11,17 @@ public class Venda {
     private int idFuncionario;
     private int idVeiculo;
     private LocalDate dataVenda;
-    private BigDecimal preco;
+    private BigDecimal valorVeiculo;
+    private BigDecimal desconto;
+    private BigDecimal total;
+    private String marcaVeiculo;
+    private String modeloVeiculo;
+    private String placaVeiculo;
     private String pagamento;
     private String venda;
 
-    // CONSTRUTOR VAZIO
     public Venda() {
     }
-
-    // CONSTRUTOR COMPLETO
-    public Venda(int idVenda, int idCliente, int idFuncionario,
-            int idVeiculo, LocalDate dataVenda, BigDecimal preco,
-            String pagamento, String venda) {
-
-        this.idVenda = idVenda;
-        this.idCliente = idCliente;
-        this.idFuncionario = idFuncionario;
-        this.idVeiculo = idVeiculo;
-        this.dataVenda = dataVenda;
-        this.preco = preco;
-        this.pagamento = pagamento;
-        this.venda = venda;
-    }
-
-    // GETTERS E SETTERS
 
     public int getIdVenda() {
         return idVenda;
@@ -75,14 +63,54 @@ public class Venda {
         this.dataVenda = dataVenda;
     }
 
-    public BigDecimal getPreco() {
-        return preco;
+    public BigDecimal getValorVeiculo() {
+        return valorVeiculo;
     }
 
-    public void setPreco(BigDecimal preco) {
-        this.preco = preco;
+    public void setValorVeiculo(BigDecimal valorVeiculo) {
+        this.valorVeiculo = valorVeiculo;
     }
 
+    public BigDecimal getDesconto() {
+        return desconto;
+    }
+
+    public void setDesconto(BigDecimal desconto) {
+        this.desconto = desconto;
+    }
+
+    public BigDecimal getTotal() {
+        return total;
+    }
+
+    public void setTotal(BigDecimal total) {
+        this.total = total;
+    }
+
+    public String getMarcaVeiculo() {
+    return marcaVeiculo;
+}
+
+public void setMarcaVeiculo(String marcaVeiculo) {
+    this.marcaVeiculo = marcaVeiculo;
+}
+
+public String getModeloVeiculo() {
+    return modeloVeiculo;
+}
+
+public void setModeloVeiculo(String modeloVeiculo) {
+    this.modeloVeiculo = modeloVeiculo;
+}
+
+public String getPlacaVeiculo() {
+    return placaVeiculo;
+}
+
+public void setPlacaVeiculo(String placaVeiculo) {
+    this.placaVeiculo = placaVeiculo;
+}
+    
     public String getPagamento() {
         return pagamento;
     }

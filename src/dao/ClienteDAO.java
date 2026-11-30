@@ -72,7 +72,7 @@ public class ClienteDAO {
     // 3. BUSCAR CLIENTE PELO ID
     public Cliente buscarPorId(int id) throws SQLException {
 
-        String sql = "SELECT * FROM clientes WHERE id_clientes = ?";
+        String sql = "SELECT * FROM clientes WHERE id_cliente = ?";
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -117,7 +117,7 @@ public class ClienteDAO {
         String sql = "UPDATE clientes SET "
                 + "nome = ?, cpf = ?, telefone = ?, "
                 + "email = ?, endereco = ?, data_cadastro = ? "
-                + "WHERE id_clientes = ?";
+                + "WHERE id_cliente = ?";
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -137,7 +137,7 @@ public class ClienteDAO {
     // 6. EXCLUIR CLIENTE
     public boolean excluir(int id) throws SQLException {
 
-        String sql = "DELETE FROM clientes WHERE id_clientes = ?";
+        String sql = "DELETE FROM clientes WHERE id_cliente = ?";
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -153,7 +153,7 @@ public class ClienteDAO {
 
         Cliente cliente = new Cliente();
 
-        cliente.setIdCliente(rs.getInt("id_clientes"));
+        cliente.setIdCliente(rs.getInt("id_cliente"));
         cliente.setNome(rs.getString("nome"));
         cliente.setCpf(rs.getString("cpf"));
         cliente.setTelefone(rs.getString("telefone"));

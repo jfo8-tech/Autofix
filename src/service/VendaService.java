@@ -72,8 +72,8 @@ public class VendaService {
             throw new IllegalArgumentException("Data da venda obrigatória!");
         }
 
-        if (venda.getPreco() == null
-                || venda.getPreco().compareTo(BigDecimal.ZERO) <= 0) {
+        if (venda.getValorVeiculo() == null
+                || venda.getValorVeiculo().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("O preço deve ser maior que zero!");
         }
 
